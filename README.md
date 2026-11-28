@@ -20,7 +20,7 @@ TypeScript と Cucumber.js（`@cucumber/cucumber`）で実行します。
 | 記事 | タイトル |
 |------|---------|
 | 第2回 | [仕様がそのまま品質基準になる——AIと作るGherkin（ガーキン）入門](https://note.com/fullness_dev/n/n8afa12c67ee3) |
-| TypeScript編-① | 仕様から実装へ（TypeScript編-①）——.feature を実行するコードを AI に生成させる |
+| TypeScript編-① | [仕様から実装へ（TypeScript編-①）——.feature を実行するコードを AI に生成させる](https://note.com/fullness_dev/n/n1d0a52400c32) |
 
 記事の公開時点のコードは、タグから取得できます。記事の手順に沿って実行する場合は、
 対応するタグをチェックアウトしてください。
