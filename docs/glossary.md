@@ -9,12 +9,12 @@
 
 | ユビキタス言語 | 分類 | クラス | プロパティ・メソッド | 備考 |
 |---|---|---|---|---|
-| 金額 | 値オブジェクト | `Money` | `equals(Money)` | 負の値を許さない。コンストラクタの引数の名前は `amount` |
-| 会員ランク | 値オブジェクト | `MembershipRank` | `of(string)` | 一般 `General`・ゴールド `Gold`・プラチナ `Platinum` の3つの静的な読み取り専用インスタンスを持つ。`of` は日本語の名称からインスタンスを得る静的メソッドで、引数の名前は `displayName` |
-| 有効期限 | 値オブジェクト | `ExpirationDate` | | 当日まで有効。コンストラクタの引数の名前は `date` |
-| 券種コード | 値オブジェクト | `CouponCode` | `equals(CouponCode)` | クーポンを識別する。コンストラクタの引数の名前は `value` |
-| 適用結果 | 値オブジェクト | `CouponApplicationResult` | | 成否・エラーメッセージ・割引額・支払金額 |
-| クーポン | エンティティ | `Coupon` | `equals(Coupon)` | 識別子は券種コード。コンストラクタの引数の名前は `couponCode`、`minimumPurchaseAmount`、`maximumDiscountAmount`、`expirationDate` |
+| 金額 | 値オブジェクト | `Money` | `equals(Money)` | 負の値を許さない。コンストラクタの引数の名前は `amount`。`equals` の引数の名前は `other` |
+| 会員ランク | 値オブジェクト | `MembershipRank` | `of(string)`、`equals(MembershipRank)` | 一般 `General`・ゴールド `Gold`・プラチナ `Platinum` の3つの静的な読み取り専用インスタンスを持つ。`of` は日本語の名称からインスタンスを得る静的メソッドで、引数の名前は `displayName`。`equals` の引数の名前は `other` |
+| 有効期限 | 値オブジェクト | `ExpirationDate` | `equals(ExpirationDate)` | 当日まで有効。コンストラクタの引数の名前は `date`。`equals` の引数の名前は `other` |
+| 券種コード | 値オブジェクト | `CouponCode` | `equals(CouponCode)` | クーポンを識別する。コンストラクタの引数の名前は `value`。`equals` の引数の名前は `other` |
+| 適用結果 | 値オブジェクト | `CouponApplicationResult` | `equals(CouponApplicationResult)` | 成否・エラーメッセージ・割引額・支払金額。コンストラクタの引数の名前は `successful`、`errorMessage`、`discountAmount`、`paymentAmount` の順。`equals` の引数の名前は `other` |
+| クーポン | エンティティ | `Coupon` | `equals(Coupon)` | 識別子は券種コード。コンストラクタの引数の名前は `couponCode`、`minimumPurchaseAmount`、`maximumDiscountAmount`、`expirationDate`。`equals` の引数の名前は `other` |
 | 買い物かご | エンティティ | `Cart` | | コンストラクタの引数の名前は `totalAmount`、`membershipRank` |
 | 割引計算 | ドメインサービス | `DiscountCalculationService` | | |
 | クーポンを適用する | メソッド | `DiscountCalculationService` | `apply(Coupon, Cart, Date)` | 戻り値は `CouponApplicationResult`、引数の名前は `coupon`、`cart`、`now`、ステップ定義はこれを呼び出す |
