@@ -45,6 +45,24 @@ export class Coupon {
    * @returns 同一のクーポンであれば `true`
    */
   equals(other: Coupon): boolean {
-    throw new Error('未実装');
+    return this.couponCode.equals(other.couponCode);
+  }
+
+  /**
+   * 最低購入金額を満たすか
+   * @param totalAmount 購入金額
+   * @returns 購入金額が最低購入金額以上であれば `true`
+   */
+  isSatisfiedBy(totalAmount: Money): boolean {
+    return !totalAmount.isLessThan(this.minimumPurchaseAmount);
+  }
+
+  /**
+   * クーポンが有効期限内か
+   * @param now 現在日時
+   * @returns 現在日時が有効期限内であれば `true`
+   */
+  isValidOn(now: Date): boolean {
+    return this.expirationDate.isValidOn(now);
   }
 }

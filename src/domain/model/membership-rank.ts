@@ -1,3 +1,5 @@
+import { DomainError } from '../error/domain-error';
+
 /**
  * 会員ランク
  * 取りうる値は一般・ゴールド・プラチナの3つに限られるため、コンストラクタを `private` にしている。
@@ -23,9 +25,16 @@ export class MembershipRank {
    * 会員ランクの名称から会員ランクを得る。
    * @param displayName 会員ランクの名称（一般・ゴールド・プラチナ）
    * @returns 名称に対応する会員ランク
+   * @throws {DomainError} 該当する名称の会員ランクが無い場合
    */
   static of(displayName: string): MembershipRank {
-    throw new Error('未実装');
+    const found = [MembershipRank.General, MembershipRank.Gold, MembershipRank.Platinum].find(
+      (rank) => rank.displayName === displayName,
+    );
+    if (found === undefined) {
+      throw new DomainError(`該当する会員ランクがありません: ${displayName}`);
+    }
+    return found;
   }
 
   /**
@@ -34,6 +43,6 @@ export class MembershipRank {
    * @returns 会員ランクの名称が等しければ `true`
    */
   equals(other: MembershipRank): boolean {
-    throw new Error('未実装');
+    return this.displayName === other.displayName;
   }
 }

@@ -40,6 +40,7 @@ TypeScript と Cucumber.js（`@cucumber/cucumber`）で実行します。
 - ドメインサービスは `src/domain/service` に配置する
 - `DomainError` は `src/domain/error` に配置する
 - ステップ定義は `features/step_definitions` に配置する
+- World のクラスは `features/support` に配置する
 - 上記以外のディレクトリを新たに作成する場合は、作成する前に確認する
 
 ### コメントの方針
@@ -81,6 +82,13 @@ TypeScript と Cucumber.js（`@cucumber/cucumber`）で実行します。
 - ステップ文は対訳表の「ステップ定義」の表のとおりとし、数値は `{int}` で受け取る
 - 検証には Node.js 標準の `node:assert/strict` を使用する。外部のアサーションライブラリは使用しない
 - `.feature` を変更しない。ステップ定義が記述しにくい場合は、変更を提案して確認を取る
+- シナリオの状態は `features/support/world.ts` の `CouponWorld` に保持し、
+  `setWorldConstructor` で登録する。ステップ定義の関数は `this: CouponWorld` の型注釈を持つ
+  `function` 式とし、アロー関数は使用しない
+- 背景のステップで受け取った値は `CouponWorld` のプロパティに保持し、「もし」のステップで
+  ドメインモデルのオブジェクトを生成する。未設定の状態を表すプロパティは `undefined` を許容する
+- `.feature` の文字列から `Date` への変換はステップ定義で行う。日時の文字列は空白を `T` に
+  置き換えて `new Date` に渡す。日付の文字列は変換せず `ExpirationDate` に渡す
 
 ## 開発環境
 
@@ -108,7 +116,8 @@ src/
     └── error/                             DomainError
 features/
 ├── coupon.feature                         .feature
-└── step_definitions/                      ステップ定義
+├── step_definitions/                      ステップ定義
+└── support/                               World（シナリオの状態）
 cucumber.js                                Cucumber.js の設定
 tsconfig.json                              TypeScript の設定
 ```

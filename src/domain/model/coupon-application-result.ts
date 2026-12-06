@@ -37,6 +37,22 @@ export class CouponApplicationResult {
    * @returns 成否・エラーメッセージ・割引額・支払金額がすべて等しければ `true`
    */
   equals(other: CouponApplicationResult): boolean {
-    throw new Error('未実装');
+    return (
+      this.successful === other.successful &&
+      this.errorMessage === other.errorMessage &&
+      this.discountAmount.equals(other.discountAmount) &&
+      this.paymentAmount.equals(other.paymentAmount)
+    );
+  }
+
+  /**
+   * 適用の失敗
+   * クーポンを使えない場合は割引されないため、割引額は 0 円、支払金額は購入金額となる。
+   * @param errorMessage エラーメッセージ
+   * @param paymentAmount 購入金額
+   * @returns 成否が `false` の適用結果
+   */
+  static failure(errorMessage: string, paymentAmount: Money): CouponApplicationResult {
+    return new CouponApplicationResult(false, errorMessage, new Money(0), paymentAmount);
   }
 }

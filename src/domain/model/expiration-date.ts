@@ -20,6 +20,19 @@ export class ExpirationDate {
    * @returns 有効期限の日付が等しければ `true`
    */
   equals(other: ExpirationDate): boolean {
-    throw new Error('未実装');
+    return this.date === other.date;
+  }
+
+  /**
+   * 指定した日が有効期限内か
+   * 当日まで有効。`toISOString` は UTC に変換して日付がずれるため、ローカル時刻の年月日で比較する。
+   * @param dateTime 判定する日時
+   * @returns 日時の日付（ローカル時刻の年月日）が有効期限の日付以前であれば `true`
+   */
+  isValidOn(dateTime: Date): boolean {
+    const year = String(dateTime.getFullYear()).padStart(4, '0');
+    const month = String(dateTime.getMonth() + 1).padStart(2, '0');
+    const day = String(dateTime.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}` <= this.date;
   }
 }

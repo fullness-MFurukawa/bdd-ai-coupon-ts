@@ -2,7 +2,7 @@ module.exports = {
   default: {
     paths: ['features/**/*.feature'],
     requireModule: ['tsx/cjs'],
-    require: ['features/step_definitions/**/*.ts'],
-    format: ['progress'],
+    require: ['features/support/**/*.ts', 'features/step_definitions/**/*.ts'],
+    format: ['pretty'],
   },
 };

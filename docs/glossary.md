@@ -17,9 +17,16 @@
 | クーポン | エンティティ | `Coupon` | `equals(Coupon)` | 識別子は券種コード。コンストラクタの引数の名前は `couponCode`、`minimumPurchaseAmount`、`maximumDiscountAmount`、`expirationDate`。`equals` の引数の名前は `other` |
 | 買い物かご | エンティティ | `Cart` | | コンストラクタの引数の名前は `totalAmount`、`membershipRank` |
 | 割引計算 | ドメインサービス | `DiscountCalculationService` | | |
-| クーポンを適用する | メソッド | `DiscountCalculationService` | `apply(Coupon, Cart, Date)` | 戻り値は `CouponApplicationResult`、引数の名前は `coupon`、`cart`、`now`、ステップ定義はこれを呼び出す |
+| クーポンを適用する | メソッド | `DiscountCalculationService` | `apply(Coupon, Cart, Date)` | 戻り値は `CouponApplicationResult`、引数の名前は `coupon`、`cart`、`now`、ステップ定義はこれを呼び出す。判定は有効期限、最低購入金額の順に行い、両方を満たさない場合は有効期限切れのメッセージを返す。適用できない場合は `CouponApplicationResult.failure` を返す。適用できる場合の割引額の計算は現時点では実装せず、`throw new Error('未実装')` のままとする |
 | クーポンが使えるか | メソッド | `DiscountCalculationService` | `canApply(Coupon, Cart, Date)` | 戻り値は `boolean`、引数の名前は `coupon`、`cart`、`now` |
 | 業務ルール違反 | エラー | `DomainError` | `constructor(string, { cause?: Error })` | `Error` を継承、値オブジェクトやエンティティの制約に反する値を渡された場合にスローする。引数の名前は `message`、`options`。原因となるエラーを包む場合は `options.cause` に渡す |
+| 金額が他の金額より少ないか | メソッド | `Money` | `isLessThan(Money)` | 戻り値は `boolean`、引数の名前は `other` |
+| 指定した日が有効期限内か | メソッド | `ExpirationDate` | `isValidOn(Date)` | 当日まで有効。引数の日時の日付（ローカル時刻の年月日）が有効期限の日付以前であれば `true`。引数の名前は `dateTime`。`toISOString` は UTC に変換するため使用しない |
+| 最低購入金額を満たすか | メソッド | `Coupon` | `isSatisfiedBy(Money)` | 引数は購入金額で、名前は `totalAmount`。購入金額が最低購入金額以上であれば `true` |
+| クーポンが有効期限内か | メソッド | `Coupon` | `isValidOn(Date)` | 引数の名前は `now`。`ExpirationDate.isValidOn` に委譲する |
+| 適用の失敗 | メソッド | `CouponApplicationResult` | `static failure(string, Money)` | 静的ファクトリメソッド。引数はエラーメッセージと購入金額で、名前は `errorMessage`、`paymentAmount`。成否は `false`、割引額は 0 円、支払金額は購入金額とする |
+| 最低購入金額未満のエラーメッセージ | 文言 | `DiscountCalculationService` | | 「{最低購入金額} 円以上のお買い上げでご利用いただけます」。金額は最低購入金額から生成し、3桁ごとにカンマで区切る（`Intl.NumberFormat('en-US')`） |
+| 有効期限切れのエラーメッセージ | 文言 | `DiscountCalculationService` | | 「このクーポンは有効期限が切れています」 |
 | 券種コード | プロパティ | `Coupon` | `couponCode` | 型は `CouponCode` |
 | 最低購入金額 | プロパティ | `Coupon` | `minimumPurchaseAmount` | 型は `Money` |
 | 割引上限額 | プロパティ | `Coupon` | `maximumDiscountAmount` | 型は `Money` |
@@ -68,6 +75,35 @@
 
 `.feature` で「かつ」と記述されたステップは、直前のステップと同じ種別（`Given` または `Then`）で
 定義します。金額は `{int}` で受け取り、`number` の引数とします。`Money` への変換はステップ定義の中で行います。
+
+### ステップ定義が保持する状態
+
+シナリオの状態は、`features/support/world.ts` の World クラス `CouponWorld` のプロパティに保持し、
+`setWorldConstructor` で Cucumber.js に登録します。ステップ定義の関数は `this: CouponWorld` の型注釈を持つ
+`function` 式とし、背景の各ステップで受け取った値をプロパティに保持して、「もし」のステップで `Coupon` と `Cart` を
+生成します。Cucumber.js はシナリオごとに World を生成するため、プロパティの値が別のシナリオに持ち越されることは
+ありません。シナリオの途中で設定されるプロパティは、未設定の状態を表すために `undefined` を許容する型とします。
+
+| 用語 | プロパティ | 型 | 設定するステップ |
+|---|---|---|---|
+| 券種コード | `couponCode` | `CouponCode` | クーポン {string} が存在する |
+| 最低購入金額 | `minimumPurchaseAmount` | `Money` | クーポン {string} の最低購入金額は {int} 円である |
+| 割引上限額 | `maximumDiscountAmount` | `Money` | クーポン {string} の割引上限額は {int} 円である |
+| 有効期限 | `expirationDate` | `ExpirationDate` | クーポン {string} の有効期限は {string} である |
+| ポイントの換算率のポイント数 | `pointRatePoints` | `number` | ポイントは {int} ポイントを {int} 円として計算する |
+| ポイントの換算率の金額 | `pointRateYen` | `number` | ポイントは {int} ポイントを {int} 円として計算する |
+| 現在日時 | `now` | `Date` | 現在日時は {string} である |
+| 会員ランク | `membershipRank` | `MembershipRank` | 会員ランクは {string} である |
+| 購入金額 | `totalAmount` | `Money` | カートの購入金額は {int} 円である |
+| 適用結果 | `result` | `CouponApplicationResult` | クーポン {string} を適用する |
+| 割引計算 | `discountCalculationService` | `DiscountCalculationService` | `CouponWorld` のコンストラクタで生成する |
+
+文字列から `Date` への変換はステップ定義で行います。`.feature` の日時 `"2026-09-20 10:00:00"` は、空白を `T` に
+置き換えて `new Date("2026-09-20T10:00:00")` のようにローカル時刻として変換します。有効期限の `"2026-09-30"` は
+文字列のまま `ExpirationDate` に渡し、`new Date` には渡しません（UTC として解釈されるため）。
+
+背景の「割引額の端数は切り捨てる」「ポイントは {int} ポイントを {int} 円として計算する」「ポイントを利用しない」は
+今回の判定に関わらないため、受け取った値がある場合はプロパティに保持するだけとし、判定には使用しません。
 
 ## 補足
 

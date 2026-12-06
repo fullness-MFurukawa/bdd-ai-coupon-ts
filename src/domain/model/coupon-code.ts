@@ -20,6 +20,6 @@ export class CouponCode {
    * @returns 券種コードの値が等しければ `true`
    */
   equals(other: CouponCode): boolean {
-    throw new Error('未実装');
+    return this.value === other.value;
   }
 }
