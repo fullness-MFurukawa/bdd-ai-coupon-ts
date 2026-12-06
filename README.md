@@ -21,6 +21,7 @@ TypeScript と Cucumber.js（`@cucumber/cucumber`）で実行します。
 |------|---------|
 | 第2回 | [仕様がそのまま品質基準になる——AIと作るGherkin（ガーキン）入門](https://note.com/fullness_dev/n/n8afa12c67ee3) |
 | TypeScript編-① | [仕様から実装へ（TypeScript編-①）——.feature を実行するコードを AI に生成させる](https://note.com/fullness_dev/n/n1d0a52400c32) |
+| TypeScript編-② | [仕様から実装へ（TypeScript編-②）——シナリオを成功させる処理を AI に生成させる](https://note.com/fullness_dev/n/nffdcc7f0d8a0) |
 
 記事の公開時点のコードは、タグから取得できます。記事の手順に沿って実行する場合は、
 対応するタグをチェックアウトしてください。
@@ -28,13 +29,14 @@ TypeScript と Cucumber.js（`@cucumber/cucumber`）で実行します。
 ```bash
 git clone https://github.com/fullness-MFurukawa/bdd-ai-coupon-ts.git
 cd bdd-ai-coupon-ts
-git checkout v1   # TypeScript編-①の公開時点
+git checkout v2   # TypeScript編-②の公開時点（TypeScript編-①は v1）
 npm install
 ```
 
 | タグ | 状態 |
 |------|------|
 | `v1` | ドメインモデルのスケルトンとステップ定義のひな型。15ステップが定義済みで、最初のステップが pending で停止する |
+| `v2` | シナリオ「購入金額が最低購入金額に 1 円足りない場合はクーポンを使えない」が成功する。有効期限と最低購入金額の判定を実装済みで、割引額の計算は未実装 |
 
 ---
 
@@ -101,7 +103,8 @@ bdd-ai-coupon-ts/
 │       └── error/                        DomainError
 ├── features/
 │   ├── coupon.feature                    .feature
-│   └── step_definitions/                 ステップ定義
+│   ├── step_definitions/                 ステップ定義
+│   └── support/                          World（シナリオの状態を保持するクラス）
 ├── CLAUDE.md                             Claude Code への指示（規約）
 ├── cucumber.js                           Cucumber.js の設定
 ├── tsconfig.json                         TypeScript の設定
