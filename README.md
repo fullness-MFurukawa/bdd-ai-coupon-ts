@@ -22,6 +22,7 @@ TypeScript と Cucumber.js（`@cucumber/cucumber`）で実行します。
 | 第2回 | [仕様がそのまま品質基準になる——AIと作るGherkin（ガーキン）入門](https://note.com/fullness_dev/n/n8afa12c67ee3) |
 | TypeScript編-① | [仕様から実装へ（TypeScript編-①）——.feature を実行するコードを AI に生成させる](https://note.com/fullness_dev/n/n1d0a52400c32) |
 | TypeScript編-② | [仕様から実装へ（TypeScript編-②）——シナリオを成功させる処理を AI に生成させる](https://note.com/fullness_dev/n/nffdcc7f0d8a0) |
+| TypeScript編-③ | [仕様から実装へ（TypeScript編-③）——残りのシナリオをすべて成功させる](https://note.com/fullness_dev/n/n0e68725cae22) |
 
 記事の公開時点のコードは、タグから取得できます。記事の手順に沿って実行する場合は、
 対応するタグをチェックアウトしてください。
@@ -29,7 +30,7 @@ TypeScript と Cucumber.js（`@cucumber/cucumber`）で実行します。
 ```bash
 git clone https://github.com/fullness-MFurukawa/bdd-ai-coupon-ts.git
 cd bdd-ai-coupon-ts
-git checkout v2   # TypeScript編-②の公開時点（TypeScript編-①は v1）
+git checkout v3   # TypeScript編-③の公開時点（TypeScript編-①は v1、TypeScript編-②は v2）
 npm install
 ```
 
@@ -37,6 +38,7 @@ npm install
 |------|------|
 | `v1` | ドメインモデルのスケルトンとステップ定義のひな型。15ステップが定義済みで、最初のステップが pending で停止する |
 | `v2` | シナリオ「購入金額が最低購入金額に 1 円足りない場合はクーポンを使えない」が成功する。有効期限と最低購入金額の判定を実装済みで、割引額の計算は未実装 |
+| `v3` | 15件のシナリオがすべて成功する。割引率による割引額の計算、割引上限、端数の切り捨て、ポイントとの併用を実装済み |
 
 ---
 
@@ -95,7 +97,8 @@ npm run typecheck
 ```
 bdd-ai-coupon-ts/
 ├── docs/
-│   └── glossary.md                       対訳表（ユビキタス言語と実装名の対応）
+│   ├── glossary.md                       対訳表（ユビキタス言語と実装名の対応）
+│   └── decisions.md                      業務上の判断の記録
 ├── src/
 │   └── domain/
 │       ├── model/                        値オブジェクト・エンティティ
@@ -117,7 +120,10 @@ bdd-ai-coupon-ts/
 
 - 値オブジェクトはクラスで実装し、プロパティは `readonly`、保持する値で比較する `equals` メソッドを持たせます
 - エンティティはクラスで実装し、プロパティは `readonly` とし、値はコンストラクタで設定します
-- エンティティには、状態を変更するメソッドではなく、業務上の判断を表すメソッドを持たせます
+- エンティティには、業務上の判断を表すメソッドを持たせます
+- 買い物かごは、クーポンの適用とポイントの利用状態を持ちます。状態は `private` のフィールドに保持して
+  getter で公開し、状態を変更するメソッドは、`.feature` の操作（クーポンの適用と解除、ポイントの利用）に
+  対応するものに限ります
 - クーポンを使えないことは業務上の正常な結果として `CouponApplicationResult` で返し、
   業務上の制約に反する値は `DomainError` をスローして報告します
 - ドメイン層は Web フレームワークや ORM に依存させません
