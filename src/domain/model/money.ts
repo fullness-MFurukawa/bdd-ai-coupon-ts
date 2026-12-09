@@ -37,4 +37,14 @@ export class Money {
   isLessThan(other: Money): boolean {
     return this.amount < other.amount;
   }
+
+  /**
+   * 金額を差し引く
+   * @param other 差し引く金額
+   * @returns この金額から差し引く金額を引いた金額
+   * @throws {DomainError} 結果が負になる場合
+   */
+  subtract(other: Money): Money {
+    return new Money(this.amount - other.amount);
+  }
 }

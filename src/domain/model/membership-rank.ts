@@ -1,24 +1,30 @@
 import { DomainError } from '../error/domain-error';
+import { DiscountRate } from './discount-rate';
 
 /**
  * 会員ランク
  * 取りうる値は一般・ゴールド・プラチナの3つに限られるため、コンストラクタを `private` にしている。
+ * 割引率はクーポンごとではなく会員ランクが持つ（割引率の異なるクーポンを扱うシナリオが無いため）。
  */
 export class MembershipRank {
   /** 一般 */
-  static readonly General = new MembershipRank('一般');
+  static readonly General = new MembershipRank('一般', new DiscountRate(5));
 
   /** ゴールド */
-  static readonly Gold = new MembershipRank('ゴールド');
+  static readonly Gold = new MembershipRank('ゴールド', new DiscountRate(10));
 
   /** プラチナ */
-  static readonly Platinum = new MembershipRank('プラチナ');
+  static readonly Platinum = new MembershipRank('プラチナ', new DiscountRate(15));
 
   /** 会員ランクの名称 */
   readonly displayName: string;
 
-  private constructor(displayName: string) {
+  /** 割引率 */
+  readonly discountRate: DiscountRate;
+
+  private constructor(displayName: string, discountRate: DiscountRate) {
     this.displayName = displayName;
+    this.discountRate = discountRate;
   }
 
   /**
